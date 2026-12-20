@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analytical Chemistry II — Interactive Mastery Drill</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #18233c;
+      --border: rgba(148, 163, 184, 0.22);
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(52, 211, 153, 0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      padding: 18px 14px 42px;
+      line-height: 1.5;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #7dd3fc, #f8fafc, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Save / Backup Bar */
+    .save-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(17, 26, 46, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+
+    .save-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      display: inline-block;
+    }
+
+    .dot.warn { background: var(--warn); }
+
+    .backup-drawer {
+      background: var(--surface);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .backup-drawer textarea {
+      width: 100%;
+      min-height: 68px;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.45); }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(52, 211, 153, 0.18));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.15);
+    }
+
+    /* Card Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, button, input[type="number"] {
+      font-family: inherit;
+      font-size: 0.86rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #059669);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+
+    .btn-success {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--accent-2);
+      color: #a7f3d0;
+    }
+
+    .btn-warn {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    /* Stats & Progress */
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      background: var(--surface-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.3s ease;
+    }
+
+    /* Question Area */
+    .topic-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .option-btn {
+      text-align: left;
+      padding: 13px 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.93rem;
+      font-weight: 500;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .option-key {
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 20px;
+    }
+
+    .option-btn.correct {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--accent-2);
+      color: #ecfdf5;
+    }
+
+    .option-btn.wrong {
+      background: rgba(248, 113, 113, 0.18);
+      border-color: var(--danger);
+      color: #fef2f2;
+    }
+
+    .feedback {
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 0.91rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok {
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .feedback.bad {
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+    }
+
+    .feedback strong { display: block; margin-bottom: 4px; }
+
+    /* Flashcards */
+    .flashcard {
+      min-height: 220px;
+      background: linear-gradient(155deg, #16223b, #0f172a);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 16px;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .flashcard:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .fc-side-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .fc-content {
+      font-size: 1.08rem;
+      font-weight: 600;
+      max-width: 600px;
+    }
+
+    .fc-hint {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    .fc-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    /* Calculation Lab */
+    .calc-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .calc-input-row input {
+      width: 170px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .formula-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.89rem;
+      color: #cbd5e1;
+    }
+
+    /* Cheat Sheet */
+    .cheat-grid { display: grid; gap: 14px; }
+
+    .cheat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .cheat-card h3 {
+      font-size: 0.96rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .cheat-card ul {
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: #e2e8f0;
+    }
+
+    .cheat-card li { margin-bottom: 4px; }
+
+    .hidden { display: none !important; }
+
+    .summary-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .summary-score {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--accent-2);
+      margin: 8px 0;
+    }
+
+    @media (max-width: 600px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .panel { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Analytical Chemistry II — Lab Mastery Drill</h1>
+      <p>Potentiometry &bull; Spectrophotometry &bull; TLC &bull; HPLC &bull; Gas Chromatography</p>
+    </header>
+
+    <!-- Progress & Backup Status Bar -->
+    <div class="save-bar">
+      <div class="save-status">
+        <span class="dot" id="saveDot"></span>
+        <span id="saveStatusText">Checking storage...</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="pill" style="font-size:0.78rem;">Saved Missed: <span id="savedMissedCount">0</span></span>
+        <button class="btn-sm" id="toggleBackupBtn" type="button">Save / Load Code</button>
+      </div>
+    </div>
+
+    <!-- Collapsible Save/Load Backup Drawer -->
+    <div class="backup-drawer hidden" id="backupDrawer">
+      <strong>Progress Backup Code</strong>
+      <p style="color:var(--muted);font-size:0.8rem;margin-top:2px;">
+        If your phone's local file viewer clears storage when closed, copy this code to save your progress—or paste a saved code below to restore it.
+      </p>
+      <textarea id="backupCodeBox" placeholder="Tap 'Generate / Copy Code' to export, or paste a saved code here..."></textarea>
+      <div class="backup-actions">
+        <button class="btn-primary btn-sm" id="copyCodeBtn" type="button">Generate &amp; Copy Code</button>
+        <button class="btn-success btn-sm" id="loadCodeBtn" type="button">Restore from Code</button>
+        <button class="btn-danger btn-sm" id="resetAllBtn" type="button">Reset All Progress</button>
+        <span id="backupMsg" style="font-size:0.8rem;color:var(--accent-2);"></span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="quiz">Quiz Drill</button>
+      <button class="tab-btn" data-tab="flashcards">Flashcards</button>
+      <button class="tab-btn" data-tab="calc">Calc Generator</button>
+      <button class="tab-btn" data-tab="sheet">Formula Sheet</button>
+    </nav>
+
+    <!-- ================= QUIZ TAB ================= -->
+    <section id="tab-quiz" class="panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="quizTopic" style="font-size:0.84rem;color:var(--muted);">Topic:</label>
+          <select id="quizTopic">
+            <option value="all">All Topics (Full Manual)</option>
+            <option value="Potentiometry">Potentiometry &amp; HCl</option>
+            <option value="Spectrophotometry">Spectrophotometry &amp; Paracetamol</option>
+            <option value="TLC">TLC &amp; Antihypertensives</option>
+            <option value="HPLC">HPLC &amp; Paracetamol Tablets</option>
+            <option value="GC">Gas Chromatography (GC)</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn-warn btn-sm hidden" id="drillSavedMissedBtn" type="button">Drill Saved Missed (0)</button>
+          <button id="restartQuizBtn" type="button">Shuffle &amp; Restart</button>
+        </div>
+      </div>
+
+      <div id="quizActive">
+        <div class="stats-row">
+          <span id="quizCounter">Question 1 of 1</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill">Score: <span id="quizScore">0</span></span>
+            <span class="pill">Streak: <span id="quizStreak">0</span>&#128293;</span>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="quizProgress"></div></div>
+
+        <span class="topic-badge" id="qTopicBadge">Topic</span>
+        <div class="question-text" id="qText">Loading...</div>
+        <div class="options" id="qOptions"></div>
+        <div class="feedback" id="qFeedback"></div>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="btn-primary hidden" id="nextQBtn" type="button">Next Question &rarr;</button>
+        </div>
+      </div>
+
+      <div id="quizSummary" class="summary-box hidden">
+        <h2>Drill Complete!</h2>
+        <div class="summary-score" id="finalScoreText">0 / 0</div>
+        <p id="finalMsg" style="color:var(--muted);margin-bottom:18px;"></p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button class="btn-warn hidden" id="retryMissedBtn" type="button">Drill Missed Questions Only</button>
+          <button class="btn-primary" id="playAgainBtn" type="button">Start Fresh Shuffled Run</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FLASHCARDS TAB ================= -->
+    <section id="tab-flashcards" class="panel hidden">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="fcTopic" style="font-size:0.84rem;color:var(--muted);">Deck:</label>
+          <select id="fcTopic">
+            <option value="all">All Cards</option>
+            <option value="Potentiometry">Potentiometry</option>
+            <option value="Spectrophotometry">Spectrophotometry</option>
+            <option value="TLC">TLC</option>
+            <option value="HPLC">HPLC</option>
+            <option value="GC">Gas Chromatography</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button id="fcResetBtn" type="button">Reset &amp; Shuffle Deck</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <span id="fcRemaining">Cards left in queue: 0</span>
+        <span class="pill">Mastered: <span id="fcMastered">0 / 0</span></span>
+      </div>
+
+      <div id="fcDeckArea">
+        <div class="flashcard" id="flashcardBox" title="Click to flip">
+          <span class="topic-badge" id="fcBadge">Topic</span>
+          <div class="fc-side-label" id="fcSideLabel">PROMPT</div>
+          <div class="fc-content" id="fcContent">Click to reveal</div>
+          <div class="fc-hint" id="fcHint">Click card to flip</div>
+        </div>
+
+        <div class="fc-actions">
+          <button class="btn-warn" id="fcAgainBtn" type="button">&#8634; Practice Again</button>
+          <button class="btn-success" id="fcGotItBtn" type="button">&#10003; Got It!</button>
+        </div>
+      </div>
+
+      <div id="fcDoneArea" class="summary-box hidden">
+        <h2>All Flashcards Mastered!</h2>
+        <p style="color:var(--muted);margin:10px 0 18px;">You cleared every card in this deck.</p>
+        <button class="btn-primary" id="fcRestartDoneBtn" type="button">Practice Deck Again</button>
+      </div>
+    </section>
+
+    <!-- ================= CALCULATION GENERATOR TAB ================= -->
+    <section id="tab-calc" class="panel hidden">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <label for="calcType" style="font-size:0.84rem;color:var(--muted);">Problem Type:</label>
+          <select id="calcType">
+            <option value="random">Random Problem Type</option>
+            <option value="normality">1. Potentiometric HCl Normality</option>
+            <option value="transmittance">2. Transmittance &amp; Absorbance</option>
+            <option value="epsilon">3. Paracetamol Molar Absorptivity (&epsilon;)</option>
+            <option value="tlc">4. TLC Rf &amp; HRf (with Start Line)</option>
+            <option value="hplc">5. HPLC Tablet Paracetamol Content</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn-primary" id="newCalcBtn" type="button">New Numbers &#9889;</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <span class="topic-badge" id="calcBadge" style="margin:0;">Calculation</span>
+        <span class="pill">Solved Correctly: <span id="calcSolved">0</span></span>
+      </div>
+
+      <div class="question-text" id="calcPrompt" style="margin-top:12px;"></div>
+
+      <div class="formula-box hidden" id="calcHintBox"></div>
+
+      <div class="calc-input-row">
+        <input type="number" step="any" id="calcAnswerInput" placeholder="Enter number..." />
+        <span id="calcUnit" style="color:var(--muted);font-weight:600;"></span>
+        <button class="btn-primary" id="checkCalcBtn" type="button">Check Answer</button>
+        <button id="toggleCalcHintBtn" type="button">Show Formula Hint</button>
+      </div>
+
+      <div class="feedback" id="calcFeedback"></div>
+    </section>
+
+    <!-- ================= CHEAT SHEET TAB ================= -->
+    <section id="tab-sheet" class="panel hidden">
+      <div class="cheat-grid">
+        <div class="cheat-card">
+          <h3>1. Potentiometry &amp; HCl Normality (pp. 2&ndash;4)</h3>
+          <ul>
+            <li><strong>Principle:</strong> Measures cell potential without drawing appreciable current.</li>
+            <li><strong>Reference Electrodes:</strong> Constant potential, independent of analyte. Examples: Calomel (Hg/Hg<sub>2</sub>Cl<sub>2</sub>) &amp; Ag/AgCl.</li>
+            <li><strong>Indicator Electrodes:</strong> Metallic (1st kind, 2nd kind, inert redox) &amp; Membrane (glass electrode, ion-selective electrodes).</li>
+            <li><strong>Glass Electrode Internals:</strong> Ag wire + 0.1 M HCl saturated with AgCl + thin pH glass membrane.</li>
+            <li><strong>Titration Protocol:</strong> Calibrate with pH <strong>4, 7, 10</strong> buffers. 10 mL HCl + 30 mL water; add 0.1 N NaOH in 1 mL portions.</li>
+            <li><strong>Formula:</strong> N<sub>HCl</sub> = (V<sub>NaOH</sub> &times; N<sub>NaOH</sub> &times; f<sub>NaOH</sub>) / V<sub>HCl</sub> &nbsp;<em>(V<sub>HCl</sub> = 10 mL; added water doesn't change meq!)</em></li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>2. Spectrophotometry &amp; Paracetamol (pp. 5&ndash;7)</h3>
+          <ul>
+            <li><strong>Equations:</strong> T = I / I<sub>0</sub> &nbsp;|&nbsp; %T = 100 T &nbsp;|&nbsp; A = log(I<sub>0</sub> / I) = log(1 / T) = &epsilon;bc</li>
+            <li><strong>&epsilon; Unit:</strong> L &middot; mol<sup>&minus;1</sup> &middot; cm<sup>&minus;1</sup></li>
+            <li><strong>5 Components:</strong> Light source (H<sub>2</sub>, D<sub>2</sub>, W lamps) &rarr; Monochromator (prism/grating) &rarr; Cell (cuvette) &rarr; Detector (photocell) &rarr; Signal device.</li>
+            <li><strong>Paracetamol (151.16 g/mol):</strong> 1, 3, 5, 7, 9 mL into 25 mL flasks + 2 mL 3% NaNO<sub>2</sub> + 1 mL 1N HCl (wait 5 min) + 3 mL 3N NaOH (stand 5 min) &rarr; dilute to 25 mL.</li>
+            <li><strong>Measurement:</strong> <strong>430 nm</strong> against blank. Standards: <strong>4, 12, 20, 28, 36 &mu;g/mL</strong>.</li>
+            <li><strong>Molar Conc.:</strong> c (mol/L) = [C (&mu;g/mL) &times; 10<sup>&minus;6</sup>] / [151.16 &times; 10<sup>&minus;3</sup>] &nbsp;|&nbsp; &epsilon; = A / (b &times; c)</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>3. Thin Layer Chromatography &mdash; TLC (pp. 8&ndash;9)</h3>
+          <ul>
+            <li><strong>Adsorbents (Stationary):</strong> Silica gel, Al<sub>2</sub>O<sub>3</sub>, Kieselguhr, cellulose on glass/Al/plastic. Mobile phase: liquid.</li>
+            <li><strong>Equations:</strong> R<sub>f</sub> = A / B = (sample distance from start line) / (solvent front distance from start line); &nbsp;HR<sub>f</sub> = (A / B) &times; 100.</li>
+            <li><strong>4 Antihypertensive Drugs:</strong> Cilazapril, Amlodipine, Olmesartan, Irbesartan.</li>
+            <li><strong>Conditions:</strong> Silica gel (20&times;20 cm) | Mobile phase: <strong>CHCl<sub>3</sub> : CH<sub>3</sub>OH (8:1)</strong> | Indicator: <strong>I<sub>2</sub> vapor</strong> | Spot ~2 cm above edge.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>4. HPLC &amp; Paracetamol Tablets (pp. 10&ndash;13)</h3>
+          <ul>
+            <li><strong>6 Components:</strong> Mobile phase reservoirs, Pump, Injection valve, Column, Detector, Computer system.</li>
+            <li><strong>Normal Phase:</strong> Nonpolar mobile (hexane, CHCl<sub>3</sub>, benzene) + Polar stationary (silica, -amino, -diol, -nitro).</li>
+            <li><strong>Reverse Phase:</strong> Polar mobile (water, MeOH, ACN) + Nonpolar stationary (C<sub>18</sub>, C<sub>8</sub>, C<sub>4</sub>, -phenyl, -cyano).</li>
+            <li><strong>6 Detectors:</strong> Spectrophotometric (UV-vis), Spectrofluorimetric, Mass spectrometric, Refractive index, Electrochemical, Diode array.</li>
+            <li><strong>Paracetamol HPLC (USP):</strong> ACE 5AQ C<sub>8</sub> (150&times;4.6 mm, 5 &mu;m) | <strong>243 nm</strong> | 1.0 mL/min | 20 &mu;L | 4.0 min | MeOH:H<sub>2</sub>O (50:50).</li>
+            <li><strong>Stock &amp; Tablet:</strong> 50 mg/10 mL (5 mg/mL); Stds 50&ndash;150% (0.10&ndash;0.30 mL in 10 mL). Tablet (500 mg): 1 avg tablet in 100 mL (sonicate 15 min) &rarr; filter &rarr; 0.2 mL into 10 mL.</li>
+          </ul>
+        </div>
+
+        <div class="cheat-card">
+          <h3>5. Gas Chromatography &mdash; GC (pp. 14&ndash;15)</h3>
+          <ul>
+            <li><strong>Analytes:</strong> Gaseous, volatile, or derivatizable to a volatile compound.</li>
+            <li><strong>7 Components:</strong> Carrier gas tank, Gas flow controller, Injection part, Column, Detector, Signal collector &amp; multiplier, Computer.</li>
+            <li><strong>Carrier Gas:</strong> Inert gas (Ar, He, N<sub>2</sub>). <strong>Columns:</strong> Packed or Capillary.</li>
+            <li><strong>GSC vs GLC:</strong> GSC = solid adsorbent (silica gel, diatomaceous earth, Al<sub>2</sub>O<sub>3</sub>); GLC = liquid film on support (polydimethylsiloxane, PEG).</li>
+            <li><strong>4 Detectors:</strong> FID (sensitive to carbon; H<sub>2</sub> + dry air flame), ECD, TCD, MSD.</li>
+            <li><strong>HPLC &amp; GC Analysis:</strong> Qualitative = retention time; Quantitative = peak area/height (Normalization, Internal std, External std, Standard addition).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'analytical_chem_ii_drill_v1';
+
+    // ===================== QUESTION BANK (with stable IDs) =====================
+    const QUESTIONS = [
+      { id: "q1", topic: "Potentiometry", q: "Potentiometric methods are based on measuring the potential of electrochemical cells while:", options: ["Drawing a large constant current", "Drawing no appreciable current", "Applying a high external voltage", "Heating the reference electrode to boiling"], answer: "Drawing no appreciable current", exp: "Page 2: Potentiometric methods measure cell potential without drawing appreciable current." },
+      { id: "q2", topic: "Potentiometry", q: "Which pair correctly lists two examples of reference electrodes?", options: ["Glass electrode and ion-selective electrode", "Calomel (Hg / Hg2Cl2) and Silver / Silver chloride (Ag / AgCl)", "Inert redox electrode and electrode of the first kind", "Glass frit and magnetic stirrer"], answer: "Calomel (Hg / Hg2Cl2) and Silver / Silver chloride (Ag / AgCl)", exp: "Page 2: Calomel and Ag/AgCl are classic reference electrodes; glass and ISEs are membrane indicator electrodes." },
+      { id: "q3", topic: "Potentiometry", q: "Which of the following is NOT one of the three subclasses of metallic indicator electrodes?", options: ["Electrodes of the first kind", "Electrodes of the second kind", "Inert redox electrodes", "Membrane glass electrodes"], answer: "Membrane glass electrodes", exp: "Page 2: Metallic indicator electrodes = 1st kind, 2nd kind, and inert redox. Glass electrodes belong to membrane electrodes." },
+      { id: "q4", topic: "Potentiometry", q: "In the pH glass electrode diagram, what internal solution contacts the Ag wire inside the glass bulb?", options: ["0.1 M HCl saturated with AgCl", "0.1 N NaOH solution", "3% NaNO2 solution", "Methanol : Water (50:50)"], answer: "0.1 M HCl saturated with AgCl", exp: "Page 3 diagram: Inside the heavy-walled glass tube are an Ag wire and 0.1 M HCl saturated with AgCl above the thin pH glass membrane." },
+      { id: "q5", topic: "Potentiometry", q: "Why are potentiometric titrations advantageous over titrations using chemical indicators?", options: ["They do not require standardizing the titrant", "They are more reliable for colored/turbid solutions and can detect unsuspected species", "They eliminate the need for an indicator electrode", "They can only be used for weak acids"], answer: "They are more reliable for colored/turbid solutions and can detect unsuspected species", exp: "Page 3: Potentiometric titrations give more reliable data, especially in colored or turbid solutions, and detect unsuspected species." },
+      { id: "q6", topic: "Potentiometry", q: "Before starting the HCl potentiometric titration, which three buffer solutions are used to calibrate the pH meter?", options: ["pH 2, pH 6, and pH 12", "pH 4, pH 7, and pH 10", "pH 1, pH 7, and pH 14", "pH 3, pH 5, and pH 9"], answer: "pH 4, pH 7, and pH 10", exp: "Page 4: Calibrate with acidic (pH 4), neutral (pH 7), and basic (pH 10) buffer solutions." },
+      { id: "q7", topic: "Potentiometry", q: "In the HCl titration experiment, you transfer 10 mL of unknown HCl and add 30 mL of water. Which VHCl value should be used in NHCl = (VNaOH × NNaOH × fNaOH) / VHCl?", options: ["40 mL, because 30 mL of water was added", "10 mL, because adding water does not change the meq of HCl", "30 mL, because water is the solvent", "250 mL, the volume of the beaker"], answer: "10 mL, because adding water does not change the meq of HCl", exp: "At the equivalence point, meq NaOH = meq HCl. The total milliequivalents of HCl depend only on the 10 mL aliquot pipetted." },
+
+      { id: "q8", topic: "Spectrophotometry", q: "How do photometry and spectrophotometry differ?", options: ["Photometry measures wavelength; spectrophotometry measures light intensity", "Photometry measures light intensity; spectrophotometry determines wavelength of absorbed or emitted light", "Photometry uses UV light only; spectrophotometry uses IR light only", "They are completely identical terms"], answer: "Photometry measures light intensity; spectrophotometry determines wavelength of absorbed or emitted light", exp: "Page 5: Light intensity = photometry; wavelength of absorbed/emitted light through spectroscopic studies = spectrophotometry." },
+      { id: "q9", topic: "Spectrophotometry", q: "Which expression correctly relates Absorbance (A) and Transmittance (T)?", options: ["A = I / I0", "A = 100 × T", "A = log(I0 / I) = log(1 / T)", "A = 1 / log(T)"], answer: "A = log(I0 / I) = log(1 / T)", exp: "Page 5: T = I / I0, and A = log(I0 / I) = log(1 / T) = εbc." },
+      { id: "q10", topic: "Spectrophotometry", q: "What is the unit of molar absorptivity (ε) in the manual?", options: ["L · mol⁻¹ · cm⁻¹", "mol · L⁻¹ · cm⁻¹", "µg · mL⁻¹ · cm", "cm · mol · L⁻¹"], answer: "L · mol⁻¹ · cm⁻¹", exp: "Page 5 & 7: ε has units of L / (mol × cm), i.e., L mol⁻¹ cm⁻¹." },
+      { id: "q11", topic: "Spectrophotometry", q: "Which lamp types are listed as light sources for a spectrophotometer?", options: ["Neon, xenon, and argon lamps", "Hydrogen, deuterium, and tungsten lamps", "Mercury and iodine vapor lamps only", "Fluorescent and LED lamps"], answer: "Hydrogen, deuterium, and tungsten lamps", exp: "Page 5: Component #1 is Light source (Hydrogen, deuterium and tungsten lamps)." },
+      { id: "q12", topic: "Spectrophotometry", q: "In the spectrophotometric determination of paracetamol, at what wavelength is absorbance measured?", options: ["243 nm", "254 nm", "430 nm", "540 nm"], answer: "430 nm", exp: "Page 6: Spectrophotometric method measures paracetamol derivative at 430 nm. (243 nm is used in the HPLC method!)" },
+      { id: "q13", topic: "Spectrophotometry", q: "Which three reagents are added to the paracetamol flasks in the spectrophotometric experiment?", options: ["3% NaNO2, 1N HCl, and 3N NaOH", "Methanol, water, and solid I2", "0.1N NaOH, pH 4 buffer, and AgNO3", "CHCl3, CH3OH, and H2SO4"], answer: "3% NaNO2, 1N HCl, and 3N NaOH", exp: "Page 6: Solution A = 3% NaNO2, Solution B = 1N HCl (wait 5 min), Solution C = 3N NaOH (stand 5 min), then dilute to 25 mL." },
+      { id: "q14", topic: "Spectrophotometry", q: "What are the five standard concentrations (in µg/mL) for the paracetamol spectrophotometry calibration curve?", options: ["5, 10, 15, 20, 25 µg/mL", "4, 12, 20, 28, 36 µg/mL", "1, 3, 5, 7, 9 µg/mL", "50, 75, 100, 125, 150 µg/mL"], answer: "4, 12, 20, 28, 36 µg/mL", exp: "Page 6 table: Volumes 1, 3, 5, 7, 9 mL correspond to 4, 12, 20, 28, 36 µg/mL after dilution to 25 mL." },
+
+      { id: "q15", topic: "TLC", q: "Which set lists materials commonly used as the stationary phase (adsorbent layer) in TLC?", options: ["Polydimethylsiloxane and polyethylene glycol", "Silica gel, Al2O3, Kieselguhr, and cellulose", "Helium, argon, and nitrogen", "Methanol and chloroform"], answer: "Silica gel, Al2O3, Kieselguhr, and cellulose", exp: "Page 8: TLC uses silica gel, Al2O3, Kieselguhr, or cellulose coated on glass, aluminum, or plastic plates." },
+      { id: "q16", topic: "TLC", q: "How is HRf calculated from Rf in Thin Layer Chromatography?", options: ["HRf = Rf / 100", "HRf = (A / B) × 100 = Rf × 100", "HRf = B / A", "HRf = 1 - Rf"], answer: "HRf = (A / B) × 100 = Rf × 100", exp: "Page 8: Rf = A / B and HRf = (A / B) × 100." },
+      { id: "q17", topic: "TLC", q: "Which four antihypertensive drugs are analyzed in the TLC experiment?", options: ["Paracetamol, aspirin, ibuprofen, and caffeine", "Cilazapril, amlodipine, olmesartan, and irbesartan", "Enalapril, valsartan, losartan, and atenolol", "Captopril, furosemide, nifedipine, and propranolol"], answer: "Cilazapril, amlodipine, olmesartan, and irbesartan", exp: "Page 9: Cilazapril, Amlodipine, Olmesartan, and Irbesartan." },
+      { id: "q18", topic: "TLC", q: "What mobile phase and visualizing indicator are used in the TLC determination of antihypertensive drugs?", options: ["Methanol : Water (50:50) and UV light at 243 nm", "CHCl3 : CH3OH (8:1) and I2 vapor", "Hexane : Benzene (1:1) and 3% NaNO2", "Acetonitrile : Water (70:30) and Ninhydrin"], answer: "CHCl3 : CH3OH (8:1) and I2 vapor", exp: "Page 9: Stationary phase = Silica Gel, Mobile Phase = CHCl3 - CH3OH (8:1), Indicator = I2 vapor." },
+      { id: "q19", topic: "TLC", q: "In the TLC procedure, how far from the edge of the 20 × 20 cm plate are the spots applied, and what is done right after removing the plate from the mobile phase tank?", options: ["0.5 cm above edge; place wet plate directly into I2 tank", "2 cm above edge; dry under the fume cupboard before placing in the I2 tank", "5 cm above edge; wash with deionized water", "2 cm above edge; sonicate for 15 minutes"], answer: "2 cm above edge; dry under the fume cupboard before placing in the I2 tank", exp: "Page 9 steps 1–4: Spot ~2 cm above one side with a capillary tube; after development, dry under the fume cupboard, then place in the solid I2 tank." },
+
+      { id: "q20", topic: "HPLC", q: "Which list contains ALL SIX components of an HPLC instrument in order from reservoir to data output?", options: ["Carrier gas tank, flow controller, microsyringe, oven, FID, computer", "Mobile phase reservoirs, pump, injection valve, column, detector, computer system", "Light source, monochromator, cuvette, photocell, amplifier, meter", "Reference electrode, glass electrode, magnetic stirrer, burette, pH meter, display"], answer: "Mobile phase reservoirs, pump, injection valve, column, detector, computer system", exp: "Page 10: 1. Mobile phase reservoirs, 2. Pump, 3. Injection valve, 4. Column (stationary phase), 5. Detector, 6. Computer system." },
+      { id: "q21", topic: "HPLC", q: "Which of the following describes a Normal-Phase HPLC system?", options: ["Polar mobile phase (water, methanol) + Nonpolar stationary phase (C18, C8)", "Nonpolar mobile phase (chloroform, hexane, benzene) + Polar stationary phase (silica gel, -amino, -diol, -nitro)", "Inert gas mobile phase + Liquid film stationary phase", "Aqueous buffer mobile phase + Phenyl column"], answer: "Nonpolar mobile phase (chloroform, hexane, benzene) + Polar stationary phase (silica gel, -amino, -diol, -nitro)", exp: "Page 10: Normal phase = nonpolar mobile phase + polar stationary phase. Reverse phase is the opposite." },
+      { id: "q22", topic: "HPLC", q: "Which of the following is NOT listed as an HPLC detector on page 11?", options: ["Diode array detector", "Refractive index detector", "Flame ionization detector (FID)", "Electrochemical detector"], answer: "Flame ionization detector (FID)", exp: "FID is a Gas Chromatography (GC) detector! HPLC detectors on p. 11: Spectrophotometric, Spectrofluorimetric, Mass spectrometric, Refractive index, Electrochemical, Diode array." },
+      { id: "q23", topic: "HPLC", q: "What are the chromatographic conditions for the HPLC assay of paracetamol tablets (page 12)?", options: ["C8 column, 243 nm, 1.0 mL/min, 20 µL injection, 4.0 min, MeOH:H2O (50:50)", "Silica gel column, 430 nm, 2.0 mL/min, 10 µL injection, 15 min, CHCl3:MeOH (8:1)", "Capillary column, FID, He carrier gas, 1.0 mL/min", "C18 column, 254 nm, 0.5 mL/min, 50 µL injection, 10 min, Hexane:Water (50:50)"], answer: "C8 column, 243 nm, 1.0 mL/min, 20 µL injection, 4.0 min, MeOH:H2O (50:50)", exp: "Page 12: ACE 5AQ C8 (150 × 4.6 mm, 5 µm), 243 nm, 1.0 mL/min, 20 µL, 4.0 min, Methanol : Water (50:50, v/v)." },
+      { id: "q24", topic: "HPLC", q: "In the HPLC tablet assay, what is the concentration of the paracetamol stock solution (50 mg in 10 mL), and how long is the tablet powder sonicated?", options: ["5 mg/mL; sonicated for 15 minutes", "0.5 mg/mL; sonicated for 5 minutes", "50 mg/mL; sonicated for 30 minutes", "10 mg/mL; sonicated for 10 minutes"], answer: "5 mg/mL; sonicated for 15 minutes", exp: "Pages 12–13: 50 mg / 10 mL = 5 mg/mL stock; tablet powder in ~90 mL diluent is sonicated for 15 minutes." },
+      { id: "q25", topic: "HPLC", q: "Which of these is NOT one of the 4 quantitative analysis methods listed for both HPLC and GC?", options: ["Normalization method", "Internal standard method", "External standard method", "Potentiometric equivalence method"], answer: "Potentiometric equivalence method", exp: "Pages 11 & 15: The 4 quantitative chromatographic methods are Normalization, Internal standard, External standard, and Standard addition." },
+
+      { id: "q26", topic: "GC", q: "What requirements must an analyte meet to be analyzed by Gas Chromatography (GC)?", options: ["Must be water-soluble and ionic", "Must be gaseous, volatile, or derivatizable into a volatile compound", "Must absorb UV light at 243 nm", "Must react with I2 vapor"], answer: "Must be gaseous, volatile, or derivatizable into a volatile compound", exp: "Page 14: Analytes that are gaseous, volatile, or can be derivatized to a volatile compound can be analyzed by GC." },
+      { id: "q27", topic: "GC", q: "Which gases are used as the mobile phase (carrier gas) in GC?", options: ["Hydrogen and oxygen", "Inert gases such as Ar, He, and N2", "Methanol vapor and air", "CO2 and water vapor"], answer: "Inert gases such as Ar, He, and N2", exp: "Page 14: Carrier gas is an inert gas such as Ar, He, and N2." },
+      { id: "q28", topic: "GC", q: "How do Gas-Solid Chromatography (GSC) and Gas-Liquid Chromatography (GLC) differ?", options: ["GSC uses a liquid mobile phase; GLC uses a gas mobile phase", "GSC uses a solid adsorbent stationary phase (silica gel, Al2O3, diatomaceous earth); GLC uses a liquid film on a solid support (e.g., polydimethylsiloxane, PEG)", "GSC uses capillary columns only; GLC uses packed columns only", "GSC uses FID; GLC uses UV-vis"], answer: "GSC uses a solid adsorbent stationary phase (silica gel, Al2O3, diatomaceous earth); GLC uses a liquid film on a solid support (e.g., polydimethylsiloxane, PEG)", exp: "Page 14: Both use an inert gas mobile phase; GSC has a solid adsorbent stationary phase, while GLC has a liquid film coated on a solid support." },
+      { id: "q29", topic: "GC", q: "What are the two main types of GC columns listed in the manual?", options: ["Normal-phase and reverse-phase columns", "Packed columns and capillary columns", "Glass columns and plastic columns", "C18 and C8 columns"], answer: "Packed columns and capillary columns", exp: "Page 14: Column (stationary phase): 1. Packed columns, 2. Capillary columns." },
+      { id: "q30", topic: "GC", q: "Which statement accurately describes the Flame Ionization Detector (FID) in GC?", options: ["It is sensitive to carbon; analytes are combusted in a flame forming ions that produce an electric current, and leave as CO2 and H2O", "It measures refractive index changes without destroying the sample", "It is non-destructive and measures UV absorption", "It only detects noble gases like He and Ar"], answer: "It is sensitive to carbon; analytes are combusted in a flame forming ions that produce an electric current, and leave as CO2 and H2O", exp: "Page 15 (Figure 2): FID is sensitive to carbon; hydrocarbons combust in the H2/dry air flame to form gaseous ions measured as electric current, exiting as CO2 and H2O." },
+      { id: "q31", topic: "GC", q: "Which four detectors are listed for Gas Chromatography on page 15?", options: ["FID, ECD, TCD, MSD", "UV, Diode array, Fluorescence, RI", "Calomel, Ag/AgCl, Glass, ISE", "Photocell, Prism, Grating, Slit"], answer: "FID, ECD, TCD, MSD", exp: "Page 15: Flame ionization detector (FID), Electron capture detector (ECD), Thermal conductivity detector (TCD), Mass spectrometric detector (MSD)." }
+    ];
+
+    // ===================== FLASHCARD DECK (with stable IDs) =====================
+    const FLASHCARDS = [
+      { id: "fc1", topic: "Potentiometry", front: "Two classic Reference Electrodes + their key property", back: "Calomel (Hg/Hg2Cl2) & Ag/AgCl. Potential is known, constant at constant T, and independent of analyte composition." },
+      { id: "fc2", topic: "Potentiometry", front: "2 Classes of Indicator Electrodes & their subclasses/examples", back: "1) Metallic: first kind, second kind, inert redox.\n2) Membrane: glass electrodes, ion-selective electrodes (ISE)." },
+      { id: "fc3", topic: "Potentiometry", front: "Buffers used to calibrate pH meter before HCl titration", back: "pH 4 (acidic), pH 7 (neutral), and pH 10 (basic)." },
+      { id: "fc4", topic: "Potentiometry", front: "HCl Normality Titration Setup & Formula", back: "10 mL unknown HCl + 30 mL water; titrate with 0.1 N NaOH (1 mL increments). NHCl = (VNaOH × NNaOH × fNaOH) / VHCl (VHCl = 10 mL)." },
+      { id: "fc5", topic: "Potentiometry", front: "Why use potentiometric titration over chemical indicators?", back: "More reliable data; especially useful in colored or turbid solutions and for detecting unsuspected species." },
+      { id: "fc6", topic: "Spectrophotometry", front: "Transmittance, Absorbance, and Lambert–Beer Equations", back: "T = I / I0 | %T = 100T | A = log(I0/I) = log(1/T) = εbc. Unit of ε: L·mol⁻¹·cm⁻¹." },
+      { id: "fc7", topic: "Spectrophotometry", front: "5 Main Components of a Spectrophotometer", back: "1. Light source (H2, D2, W lamps)\n2. Monochromator (prism/grating)\n3. Sample & solvent cells\n4. Detector (photocell)\n5. Signal device/display." },
+      { id: "fc8", topic: "Spectrophotometry", front: "Paracetamol Spectrophotometry: Reagents, Wait Times, Wavelength & Standards", back: "M = 151.16 g/mol. Soln A: 3% NaNO2 (2 mL) + Soln B: 1N HCl (1 mL) → wait 5 min → Soln C: 3N NaOH (3 mL) → stand 5 min → dilute to 25 mL. Measure at 430 nm. Standards: 4, 12, 20, 28, 36 µg/mL." },
+      { id: "fc9", topic: "TLC", front: "TLC Stationary Phase Materials & Mobile Phase Type", back: "Adsorbents: Silica gel, Al2O3, Kieselguhr, cellulose coated on glass, aluminum, or plastic. Mobile phase is liquid." },
+      { id: "fc10", topic: "TLC", front: "Rf and HRf Formulas", back: "Rf = A / B = (distance traveled by sample from start line) / (distance traveled by solvent front from start line). HRf = (A / B) × 100." },
+      { id: "fc11", topic: "TLC", front: "TLC Antihypertensive Drugs Experiment Details", back: "Drugs: Cilazapril, Amlodipine, Olmesartan, Irbesartan. Stationary: Silica Gel (20×20 cm). Mobile: CHCl3–CH3OH (8:1). Indicator: I2 vapor. Spot ~2 cm from edge; dry in fume cupboard before I2 tank." },
+      { id: "fc12", topic: "HPLC", front: "6 Components of an HPLC Instrument", back: "1. Mobile phase reservoirs, 2. Pump, 3. Injection valve, 4. Column (stationary phase), 5. Detector, 6. Computer system." },
+      { id: "fc13", topic: "HPLC", front: "Normal Phase vs. Reverse Phase HPLC", back: "Normal: Nonpolar mobile (CHCl3, hexane, benzene) + Polar stationary (silica, -amino, -diol, -nitro).\nReverse: Polar mobile (water, MeOH, ACN) + Nonpolar stationary (C18, C8, C4, -phenyl, -cyano)." },
+      { id: "fc14", topic: "HPLC", front: "6 HPLC Detectors", back: "1. Spectrophotometric (UV-vis)\n2. Spectrofluorimetric\n3. Mass spectrometric\n4. Refractive index\n5. Electrochemical\n6. Diode array." },
+      { id: "fc15", topic: "HPLC", front: "Paracetamol Tablet HPLC Conditions (USP)", back: "Column: ACE 5AQ C8 (150×4.6 mm, 5 µm). Wavelength: 243 nm. Flow: 1.0 mL/min. Injection: 20 µL. Time: 4.0 min. Mobile phase/diluent: Methanol:Water (50:50, v/v)." },
+      { id: "fc16", topic: "HPLC", front: "Paracetamol HPLC Stock, Standards & Tablet Dilution", back: "Stock: 50 mg/10 mL (5 mg/mL). Stds: 0.1, 0.15, 0.2, 0.25, 0.3 mL in 10 mL (50–150%). Tablet: 1 avg tablet (500 mg) in 100 mL (sonicate 15 min) → filter → 0.2 mL into 10 mL." },
+      { id: "fc17", topic: "GC", front: "GC Analyte Requirements, Carrier Gases & Column Types", back: "Analytes: gaseous, volatile, or derivatizable to volatile. Carrier gas: inert (Ar, He, N2). Columns: Packed & Capillary." },
+      { id: "fc18", topic: "GC", front: "GSC vs. GLC Stationary Phases", back: "GSC: solid adsorbent (silica gel, diatomaceous earth, Al2O3).\nGLC: liquid film on solid support (polydimethylsiloxane, polyethylene glycol)." },
+      { id: "fc19", topic: "GC", front: "4 GC Detectors & FID Principle", back: "Detectors: FID, ECD, TCD, MSD. FID is sensitive to carbon; combusts analytes in H2/dry air flame to form ions (electric current), exiting as CO2 & H2O." },
+      { id: "fc20", topic: "GC", front: "Qualitative vs. Quantitative Analysis in HPLC & GC", back: "Qualitative: Retention time (tr).\nQuantitative (peak area or height): Normalization, Internal standard, External standard, Standard addition." }
+    ];
+
+    const QUESTION_MAP = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+
+    // ===================== PERSISTENT STATE =====================
+    let appState = {
+      quizTopic: 'all',
+      quizIds: [],
+      qIndex: 0,
+      qScore: 0,
+      qStreak: 0,
+      sessionMissedIds: [],
+      savedMissedIds: [],
+      fcTopic: 'all',
+      fcMasteredIds: [],
+      calcType: 'random',
+      calcSolvedCount: 0
+    };
+
+    let storageAvailable = false;
+
+    function testLocalStorage() {
+      try {
+        const testKey = '__test_ls__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateSaveIndicator() {
+      const dot = document.getElementById('saveDot');
+      const txt = document.getElementById('saveStatusText');
+      document.getElementById('savedMissedCount').textContent = appState.savedMissedIds.length;
+      if (storageAvailable) {
+        dot.classList.remove('warn');
+        txt.textContent = 'Auto-save active on this browser';
+      } else {
+        dot.classList.add('warn');
+        txt.textContent = 'Local file mode — use Save Code to keep progress';
+      }
+      const drillMissedBtn = document.getElementById('drillSavedMissedBtn');
+      drillMissedBtn.classList.toggle('hidden', appState.savedMissedIds.length === 0);
+      drillMissedBtn.textContent = `Drill Saved Missed (${appState.savedMissedIds.length})`;
+    }
+
+    function saveProgress() {
+      updateSaveIndicator();
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore quota/security errors
+      }
+    }
+
+    function loadProgress() {
+      storageAvailable = testLocalStorage();
+      if (storageAvailable) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              appState = { ...appState, ...parsed };
+            }
+          }
+        } catch (e) {
+          // Ignore malformed data
+        }
+      }
+      updateSaveIndicator();
+    }
+
+    // Backup Drawer Controls
+    const backupDrawer = document.getElementById('backupDrawer');
+    const backupCodeBox = document.getElementById('backupCodeBox');
+    const backupMsg = document.getElementById('backupMsg');
+
+    document.getElementById('toggleBackupBtn').addEventListener('click', () => {
+      backupDrawer.classList.toggle('hidden');
+      backupMsg.textContent = '';
+    });
+
+    document.getElementById('copyCodeBtn').addEventListener('click', async () => {
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(appState))));
+      backupCodeBox.value = encoded;
+      try {
+        await navigator.clipboard.writeText(encoded);
+        backupMsg.style.color = 'var(--accent-2)';
+        backupMsg.textContent = 'Code generated & copied!';
+      } catch (e) {
+        backupCodeBox.focus();
+        backupCodeBox.select();
+        backupMsg.style.color = 'var(--warn)';
+        backupMsg.textContent = 'Code ready — copy the highlighted text!';
+      }
+    });
+
+    document.getElementById('loadCodeBtn').addEventListener('click', () => {
+      const raw = backupCodeBox.value.trim();
+      if (!raw) {
+        backupMsg.style.color = 'var(--danger)';
+        backupMsg.textContent = 'Paste a saved code first.';
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!decoded || !Array.isArray(decoded.fcMasteredIds) || !Array.isArray(decoded.savedMissedIds)) {
+          throw new Error('Invalid');
+        }
+        appState = { ...appState, ...decoded };
+        saveProgress();
+        applyLoadedStateToUI();
+        backupMsg.style.color = 'var(--accent-2)';
+        backupMsg.textContent = 'Progress restored!';
+      } catch (e) {
+        backupMsg.style.color = 'var(--danger)';
+        backupMsg.textContent = 'Invalid save code.';
+      }
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('Reset all saved quiz scores, missed questions, mastered flashcards, and calc counts?')) return;
+      appState = {
+        quizTopic: 'all',
+        quizIds: [],
+        qIndex: 0,
+        qScore: 0,
+        qStreak: 0,
+        sessionMissedIds: [],
+        savedMissedIds: [],
+        fcTopic: 'all',
+        fcMasteredIds: [],
+        calcType: 'random',
+        calcSolvedCount: 0
+      };
+      if (storageAvailable) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      }
+      saveProgress();
+      applyLoadedStateToUI();
+      backupCodeBox.value = '';
+      backupMsg.style.color = 'var(--warn)';
+      backupMsg.textContent = 'All progress cleared.';
+    });
+
+    // ===================== UTILITIES =====================
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ===================== TABS =====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = btn.dataset.tab;
+        ['quiz', 'flashcards', 'calc', 'sheet'].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+        });
+      });
+    });
+
+    // ===================== QUIZ ENGINE =====================
+    let qAnswered = false;
+
+    const quizTopicSel = document.getElementById('quizTopic');
+    const quizActiveEl = document.getElementById('quizActive');
+    const quizSummaryEl = document.getElementById('quizSummary');
+    const qCounterEl = document.getElementById('quizCounter');
+    const qScoreEl = document.getElementById('quizScore');
+    const qStreakEl = document.getElementById('quizStreak');
+    const qProgressEl = document.getElementById('quizProgress');
+    const qBadgeEl = document.getElementById('qTopicBadge');
+    const qTextEl = document.getElementById('qText');
+    const qOptionsEl = document.getElementById('qOptions');
+    const qFeedbackEl = document.getElementById('qFeedback');
+    const nextQBtn = document.getElementById('nextQBtn');
+
+    function startQuiz(customIds = null) {
+      const topic = quizTopicSel.value;
+      appState.quizTopic = topic;
+
+      let poolIds;
+      if (customIds && customIds.length > 0) {
+        poolIds = customIds.filter(id => QUESTION_MAP[id]);
+      } else {
+        const pool = topic === 'all' ? QUESTIONS : QUESTIONS.filter(x => x.topic === topic);
+        poolIds = pool.map(x => x.id);
+      }
+
+      appState.quizIds = shuffle(poolIds);
+      appState.sessionMissedIds = [];
+      appState.qIndex = 0;
+      appState.qScore = 0;
+      appState.qStreak = 0;
+      saveProgress();
+
+      quizActiveEl.classList.remove('hidden');
+      quizSummaryEl.classList.add('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      if (appState.quizIds.length === 0 || appState.qIndex >= appState.quizIds.length) {
+        showQuizSummary();
+        return;
+      }
+
+      qAnswered = false;
+      const item = QUESTION_MAP[appState.quizIds[appState.qIndex]];
+      if (!item) {
+        startQuiz();
+        return;
+      }
+
+      qCounterEl.textContent = `Question ${appState.qIndex + 1} of ${appState.quizIds.length}`;
+      qScoreEl.textContent = appState.qScore;
+      qStreakEl.textContent = appState.qStreak;
+      qProgressEl.style.width = `${(appState.qIndex / appState.quizIds.length) * 100}%`;
+
+      qBadgeEl.textContent = item.topic;
+      qTextEl.textContent = item.q;
+      qFeedbackEl.className = 'feedback';
+      qFeedbackEl.innerHTML = '';
+      nextQBtn.classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const shuffledOpts = shuffle(item.options);
+      qOptionsEl.innerHTML = '';
+
+      shuffledOpts.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+        btn.innerHTML = `<span class="option-key">${letters[i]}.</span><span>${optText}</span>`;
+        btn.addEventListener('click', () => handleAnswer(btn, optText, item));
+        qOptionsEl.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(selectedBtn, selectedText, item) {
+      if (qAnswered) return;
+      qAnswered = true;
+
+      const isCorrect = selectedText === item.answer;
+      const allBtns = Array.from(qOptionsEl.children);
+      allBtns.forEach(b => {
+        b.disabled = true;
+        const txt = b.querySelector('span:last-child').textContent;
+        if (txt === item.answer) b.classList.add('correct');
+      });
+
+      if (isCorrect) {
+        appState.qScore++;
+        appState.qStreak++;
+        // Remove from saved missed list once answered correctly
+        appState.savedMissedIds = appState.savedMissedIds.filter(id => id !== item.id);
+        qFeedbackEl.className = 'feedback show ok';
+        qFeedbackEl.innerHTML = `<strong>&#10003; Correct!</strong>${item.exp}`;
+      } else {
+        appState.qStreak = 0;
+        selectedBtn.classList.add('wrong');
+        if (!appState.sessionMissedIds.includes(item.id)) {
+          appState.sessionMissedIds.push(item.id);
+        }
+        if (!appState.savedMissedIds.includes(item.id)) {
+          appState.savedMissedIds.push(item.id);
+        }
+        qFeedbackEl.className = 'feedback show bad';
+        qFeedbackEl.innerHTML = `<strong>&#10007; Incorrect &mdash; Correct answer: ${item.answer}</strong>${item.exp}`;
+      }
+
+      qScoreEl.textContent = appState.qScore;
+      qStreakEl.textContent = appState.qStreak;
+      saveProgress();
+
+      nextQBtn.textContent = appState.qIndex === appState.quizIds.length - 1 ? 'See Results →' : 'Next Question →';
+      nextQBtn.classList.remove('hidden');
+    }
+
+    nextQBtn.addEventListener('click', () => {
+      appState.qIndex++;
+      saveProgress();
+      if (appState.qIndex < appState.quizIds.length) {
+        renderQuestion();
+      } else {
+        showQuizSummary();
+      }
+    });
+
+    function showQuizSummary() {
+      qProgressEl.style.width = '100%';
+      quizActiveEl.classList.add('hidden');
+      quizSummaryEl.classList.remove('hidden');
+      const total = appState.quizIds.length || 1;
+      const pct = Math.round((appState.qScore / total) * 100);
+      document.getElementById('finalScoreText').textContent = `${appState.qScore} / ${total} (${pct}%)`;
+      document.getElementById('finalMsg').textContent =
+        pct === 100
+          ? 'Perfect mastery! You nailed every question in this set.'
+          : pct >= 80
+            ? 'Great job! Review the few missed questions to lock in 100%.'
+            : 'Keep drilling! Try the missed questions or flashcards to strengthen weak spots.';
+
+      const retryBtn = document.getElementById('retryMissedBtn');
+      retryBtn.classList.toggle('hidden', appState.sessionMissedIds.length === 0);
+      retryBtn.textContent = `Drill Missed Questions Only (${appState.sessionMissedIds.length})`;
+    }
+
+    quizTopicSel.addEventListener('change', () => startQuiz());
+    document.getElementById('restartQuizBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('playAgainBtn').addEventListener('click', () => startQuiz());
+    document.getElementById('retryMissedBtn').addEventListener('click', () => startQuiz(appState.sessionMissedIds));
+    document.getElementById('drillSavedMissedBtn').addEventListener('click', () => {
+      if (appState.savedMissedIds.length > 0) startQuiz(appState.savedMissedIds);
+    });
+
+    // ===================== FLASHCARD ENGINE =====================
+    let fcQueue = [];
+    let fcFlipped = false;
+
+    const fcTopicSel = document.getElementById('fcTopic');
+    const fcBox = document.getElementById('flashcardBox');
+    const fcBadge = document.getElementById('fcBadge');
+    const fcSideLabel = document.getElementById('fcSideLabel');
+    const fcContent = document.getElementById('fcContent');
+    const fcHint = document.getElementById('fcHint');
+    const fcRemainingEl = document.getElementById('fcRemaining');
+    const fcMasteredEl = document.getElementById('fcMastered');
+    const fcDeckArea = document.getElementById('fcDeckArea');
+    const fcDoneArea = document.getElementById('fcDoneArea');
+
+    function buildFlashcardQueue() {
+      const topic = fcTopicSel.value;
+      appState.fcTopic = topic;
+      const deck = topic === 'all' ? FLASHCARDS : FLASHCARDS.filter(c => c.topic === topic);
+      const remaining = deck.filter(c => !appState.fcMasteredIds.includes(c.id));
+      fcQueue = shuffle(remaining);
+      renderFlashcard();
+    }
+
+    function resetFlashcardDeck() {
+      const topic = fcTopicSel.value;
+      const deckIds = (topic === 'all' ? FLASHCARDS : FLASHCARDS.filter(c => c.topic === topic)).map(c => c.id);
+      appState.fcMasteredIds = appState.fcMasteredIds.filter(id => !deckIds.includes(id));
+      saveProgress();
+      buildFlashcardQueue();
+    }
+
+    function renderFlashcard() {
+      const topic = fcTopicSel.value;
+      const deck = topic === 'all' ? FLASHCARDS : FLASHCARDS.filter(c => c.topic === topic);
+      const masteredInDeck = deck.filter(c => appState.fcMasteredIds.includes(c.id)).length;
+      fcMasteredEl.textContent = `${masteredInDeck} / ${deck.length}`;
+
+      if (fcQueue.length === 0) {
+        fcDeckArea.classList.add('hidden');
+        fcDoneArea.classList.remove('hidden');
+        fcRemainingEl.textContent = 'Cards left in queue: 0';
+        return;
+      }
+
+      fcDeckArea.classList.remove('hidden');
+      fcDoneArea.classList.add('hidden');
+      fcFlipped = false;
+      const card = fcQueue[0];
+      fcBadge.textContent = card.topic;
+      fcSideLabel.textContent = 'PROMPT';
+      fcContent.style.whiteSpace = 'pre-line';
+      fcContent.textContent = card.front;
+      fcHint.textContent = 'Click card to reveal answer';
+      fcRemainingEl.textContent = `Cards left in queue: ${fcQueue.length}`;
+    }
+
+    fcBox.addEventListener('click', () => {
+      if (fcQueue.length === 0) return;
+      const card = fcQueue[0];
+      fcFlipped = !fcFlipped;
+      fcSideLabel.textContent = fcFlipped ? 'ANSWER' : 'PROMPT';
+      fcContent.textContent = fcFlipped ? card.back : card.front;
+      fcHint.textContent = fcFlipped ? 'Tap "Got It!" or "Practice Again"' : 'Click card to reveal answer';
+    });
+
+    document.getElementById('fcGotItBtn').addEventListener('click', () => {
+      if (fcQueue.length === 0) return;
+      const card = fcQueue.shift();
+      if (!appState.fcMasteredIds.includes(card.id)) {
+        appState.fcMasteredIds.push(card.id);
+      }
+      saveProgress();
+      renderFlashcard();
+    });
+
+    document.getElementById('fcAgainBtn').addEventListener('click', () => {
+      if (fcQueue.length === 0) return;
+      const card = fcQueue.shift();
+      const insertPos = Math.min(2, fcQueue.length);
+      fcQueue.splice(insertPos, 0, card);
+      renderFlashcard();
+    });
+
+    fcTopicSel.addEventListener('change', () => {
+      appState.fcTopic = fcTopicSel.value;
+      saveProgress();
+      buildFlashcardQueue();
+    });
+    document.getElementById('fcResetBtn').addEventListener('click', resetFlashcardDeck);
+    document.getElementById('fcRestartDoneBtn').addEventListener('click', resetFlashcardDeck);
+
+    // ===================== INFINITE CALCULATION LAB =====================
+    let currentCalc = null;
+
+    const calcTypeSel = document.getElementById('calcType');
+    const calcBadgeEl = document.getElementById('calcBadge');
+    const calcPromptEl = document.getElementById('calcPrompt');
+    const calcHintBox = document.getElementById('calcHintBox');
+    const calcInput = document.getElementById('calcAnswerInput');
+    const calcUnitEl = document.getElementById('calcUnit');
+    const calcFeedbackEl = document.getElementById('calcFeedback');
+    const calcSolvedEl = document.getElementById('calcSolved');
+
+    function randPick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function randFixed(min, max, dec) {
+      return Number((Math.random() * (max - min) + min).toFixed(dec));
+    }
+
+    function generateCalcProblem() {
+      let type = calcTypeSel.value;
+      appState.calcType = type;
+      saveProgress();
+
+      if (type === 'random') {
+        type = randPick(['normality', 'transmittance', 'epsilon', 'tlc', 'hplc']);
+      }
+
+      calcInput.value = '';
+      calcFeedbackEl.className = 'feedback';
+      calcFeedbackEl.innerHTML = '';
+      calcHintBox.classList.add('hidden');
+      calcSolvedEl.textContent = appState.calcSolvedCount;
+
+      if (type === 'normality') {
+        const vNaOH = randFixed(6.5, 13.5, 1);
+        const fNaOH = randPick([0.96, 0.98, 1.00, 1.02, 1.04, 1.05]);
+        const vWater = randPick([25, 30, 40]);
+        const nHCl = (vNaOH * 0.1 * fNaOH) / 10;
+        currentCalc = {
+          badge: 'Potentiometry — HCl Normality',
+          prompt: `You transfer 10.0 mL of unknown HCl into a 250 mL beaker and add ${vWater} mL of distilled water. You titrate with 0.1 N NaOH (correction factor f = ${fNaOH.toFixed(2)}) and find the equivalence point at V_NaOH = ${vNaOH.toFixed(1)} mL. Calculate N_HCl.`,
+          hint: `meq NaOH = meq HCl → N_HCl = (V_NaOH × N_NaOH × f_NaOH) / V_HCl. Note: V_HCl is still 10.0 mL (added water does not change meq!).`,
+          unit: 'N (eq/L)',
+          answer: nHCl,
+          tol: 0.002,
+          solution: `N_HCl = (${vNaOH.toFixed(1)} × 0.1 × ${fNaOH.toFixed(2)}) / 10.0 = ${nHCl.toFixed(4)} N`
+        };
+      } else if (type === 'transmittance') {
+        const pctT = randPick([10, 15, 20, 25, 32, 40, 50, 63, 75, 80]);
+        const T = pctT / 100;
+        const A = Math.log10(1 / T);
+        currentCalc = {
+          badge: 'Spectrophotometry — Absorbance',
+          prompt: `A sample solution has a percent transmittance of %T = ${pctT}%. Calculate its Absorbance (A).`,
+          hint: `T = %T / 100, and A = log10(1 / T) = -log10(T).`,
+          unit: 'Absorbance (A)',
+          answer: A,
+          tol: 0.01,
+          solution: `T = ${pctT} / 100 = ${T.toFixed(2)} → A = log10(1 / ${T.toFixed(2)}) = ${A.toFixed(3)}`
+        };
+      } else if (type === 'epsilon') {
+        const C = randPick([4, 12, 20, 28, 36]);
+        const A = Number((C * 0.0155 + randFixed(-0.01, 0.01, 3)).toFixed(3));
+        const cMol = (C * 1e-6) / (151.16 * 1e-3);
+        const eps = A / (1 * cMol);
+        currentCalc = {
+          badge: 'Spectrophotometry — Paracetamol ε',
+          prompt: `A paracetamol standard of C = ${C} µg/mL (M = 151.16 g/mol) gives Absorbance A = ${A.toFixed(3)} at 430 nm in a b = 1 cm cuvette. Calculate the molar absorptivity (ε).`,
+          hint: `First find c (mol/L) = (C × 10⁻⁶ g) / (151.16 g/mol × 10⁻³ L). Then ε = A / (b × c).`,
+          unit: 'L · mol⁻¹ · cm⁻¹',
+          answer: eps,
+          tol: 35,
+          solution: `c = (${C} × 10⁻⁶) / (151.16 × 10⁻³) = ${cMol.toExponential(4)} mol/L → ε = ${A.toFixed(3)} / (1 × ${cMol.toExponential(4)}) ≈ ${Math.round(eps)} L·mol⁻¹·cm⁻¹`
+        };
+      } else if (type === 'tlc') {
+        const startOffset = 2.0;
+        const frontFromBottom = randPick([14.0, 15.0, 16.0, 17.0, 18.0]);
+        const B = frontFromBottom - startOffset;
+        const A = randFixed(3.0, B - 2.0, 1);
+        const spotFromBottom = Number((A + startOffset).toFixed(1));
+        const askHRf = Math.random() < 0.5;
+        const rf = A / B;
+        const hrf = rf * 100;
+        currentCalc = {
+          badge: 'TLC — Retention Factor',
+          prompt: `A sample is spotted ${startOffset.toFixed(1)} cm above the bottom edge of a 20×20 cm silica plate. The solvent front stops at ${frontFromBottom.toFixed(1)} cm from the bottom edge, and the substance spot is ${spotFromBottom.toFixed(1)} cm from the bottom edge. Calculate ${askHRf ? 'HRf' : 'Rf'}.`,
+          hint: `Measure both A (spot) and B (solvent front) from the START LINE (${startOffset.toFixed(1)} cm), not the bottom edge! Rf = A / B; HRf = (A / B) × 100.`,
+          unit: askHRf ? 'HRf' : 'Rf (dimensionless)',
+          answer: askHRf ? hrf : rf,
+          tol: askHRf ? 0.6 : 0.015,
+          solution: `A = ${spotFromBottom.toFixed(1)} − ${startOffset.toFixed(1)} = ${A.toFixed(1)} cm; B = ${frontFromBottom.toFixed(1)} − ${startOffset.toFixed(1)} = ${B.toFixed(1)} cm. Rf = ${A.toFixed(1)}/${B.toFixed(1)} = ${rf.toFixed(3)}${askHRf ? ` → HRf = ${hrf.toFixed(1)}` : ''}.`
+        };
+      } else {
+        const concInjected = randFixed(0.090, 0.106, 3);
+        const mgTablet = concInjected * 50 * 100;
+        currentCalc = {
+          badge: 'HPLC — Tablet Paracetamol Content',
+          prompt: `Following the page 13 tablet procedure, powder equal to 1 average tablet is dissolved to 100 mL, filtered, and 0.2 mL of filtrate is diluted to 10 mL for HPLC injection. The calibration curve yields C = ${concInjected.toFixed(3)} mg/mL. Calculate the paracetamol content per tablet (mg).`,
+          hint: `Work backwards through both dilutions: C_100mL = C_injected × (10 / 0.2). Then total mg = C_100mL × 100 mL.`,
+          unit: 'mg / tablet',
+          answer: mgTablet,
+          tol: 1.5,
+          solution: `C_filtrate = ${concInjected.toFixed(3)} × (10 / 0.2) = ${(concInjected * 50).toFixed(2)} mg/mL → Amount in 100 mL = ${(concInjected * 50).toFixed(2)} × 100 = ${mgTablet.toFixed(1)} mg`
+        };
+      }
+
+      calcBadgeEl.textContent = currentCalc.badge;
+      calcPromptEl.textContent = currentCalc.prompt;
+      calcHintBox.textContent = currentCalc.hint;
+      calcUnitEl.textContent = currentCalc.unit;
+    }
+
+    let calcScoredThisProblem = false;
+
+    function checkCalcAnswer() {
+      const val = parseFloat(calcInput.value);
+      if (Number.isNaN(val)) {
+        calcFeedbackEl.className = 'feedback show bad';
+        calcFeedbackEl.innerHTML = '<strong>Please enter a valid number first.</strong>';
+        return;
+      }
+
+      const diff = Math.abs(val - currentCalc.answer);
+      if (diff <= currentCalc.tol) {
+        if (!calcScoredThisProblem) {
+          appState.calcSolvedCount++;
+          calcScoredThisProblem = true;
+          saveProgress();
+        }
+        calcSolvedEl.textContent = appState.calcSolvedCount;
+        calcFeedbackEl.className = 'feedback show ok';
+        calcFeedbackEl.innerHTML = `<strong>&#10003; Spot on!</strong>${currentCalc.solution}`;
+      } else {
+        calcFeedbackEl.className = 'feedback show bad';
+        calcFeedbackEl.innerHTML = `<strong>&#10007; Not quite (your answer: ${val})</strong>${currentCalc.solution}`;
+      }
+    }
+
+    document.getElementById('newCalcBtn').addEventListener('click', () => {
+      calcScoredThisProblem = false;
+      generateCalcProblem();
+    });
+    calcTypeSel.addEventListener('change', () => {
+      calcScoredThisProblem = false;
+      generateCalcProblem();
+    });
+    document.getElementById('checkCalcBtn').addEventListener('click', checkCalcAnswer);
+    calcInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') checkCalcAnswer();
+    });
+    document.getElementById('toggleCalcHintBtn').addEventListener('click', () => {
+      calcHintBox.classList.toggle('hidden');
+    });
+
+    // ===================== APPLY LOADED STATE & INIT =====================
+    function applyLoadedStateToUI() {
+      quizTopicSel.value = appState.quizTopic || 'all';
+      fcTopicSel.value = appState.fcTopic || 'all';
+      calcTypeSel.value = appState.calcType || 'random';
+      calcSolvedEl.textContent = appState.calcSolvedCount || 0;
+
+      // Resume quiz if there is an active saved session, otherwise start fresh
+      const validIds = (appState.quizIds || []).filter(id => QUESTION_MAP[id]);
+      if (validIds.length > 0 && appState.qIndex < validIds.length) {
+        appState.quizIds = validIds;
+        quizActiveEl.classList.remove('hidden');
+        quizSummaryEl.classList.add('hidden');
+        renderQuestion();
+      } else if (validIds.length > 0 && appState.qIndex >= validIds.length) {
+        appState.quizIds = validIds;
+        showQuizSummary();
+      } else {
+        startQuiz();
+      }
+
+      buildFlashcardQueue();
+      calcScoredThisProblem = false;
+      generateCalcProblem();
+    }
+
+    loadProgress();
+    applyLoadedStateToUI();
+  </script>
+</body>
+</html>
